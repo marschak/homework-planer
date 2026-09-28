@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Домашние дела
 
-## Getting Started
+Трекер домашних обязанностей для семьи: дневной чек-лист, повторяющиеся дела, отметка «кто сделал», статус дня (🤒 болезнь / 🥴 похмелье), комментарий к каждому дню и общая таблица по неделям/месяцам.
 
-First, run the development server:
+Стек: Next.js 16 (App Router, Server Actions), SQLite через встроенный `node:sqlite` (без нативных зависимостей), Tailwind CSS 4. Вход — один пароль из переменной окружения.
+
+## Деплой на сервер
+
+Нужны Docker с compose-плагином и домен, A-запись которого указывает на сервер (порты 80 и 443 открыты).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <repo> homework-planer && cd homework-planer
+cp .env.example .env    # заполните DOMAIN, ADMIN_PASSWORD, AUTH_SECRET (openssl rand -hex 32)
+docker compose up -d --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Caddy сам получит сертификат Let's Encrypt для `DOMAIN`. Обновление: `git pull && docker compose up -d --build`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Бэкап
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+База лежит в volume `app_data` (`/app/data/app.db` в контейнере):
 
-## Learn More
+```bash
+docker compose exec app node -e "new (require('node:sqlite').DatabaseSync)('/app/data/app.db').exec(\"VACUUM INTO '/app/data/backup.db'\")"
+docker compose cp app:/app/data/backup.db ./backup-$(date +%F).db
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Локальная разработка
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Нужен Node.js ≥ 22.13.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+cp .env.example .env.local   # задайте ADMIN_PASSWORD и AUTH_SECRET
+npm run dev
+npm test
+```
 
-## Deploy on Vercel
+База создаётся в `./data/app.db`; при первом запуске добавляются примеры дел.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Переменные окружения
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Переменная | Назначение |
+|---|---|
+| `DOMAIN` | домен для Caddy |
+| `ADMIN_PASSWORD` | пароль входа |
+| `AUTH_SECRET` | секрет подписи сессии (≥ 16 символов) |
+| `TZ` | часовой пояс, определяет «сегодня» (по умолчанию `Europe/Moscow`) |
+| `DATABASE_PATH` | путь к файлу SQLite (по умолчанию `./data/app.db`) |
+| `INSECURE_COOKIE=1` | разрешить cookie без HTTPS (только для теста по http) |

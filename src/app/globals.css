@@ -1,26 +1,68 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-2: #efece4;
+  --fg: #1d1b16;
+  --muted: #7a756a;
+  --line: #e3dfd4;
+  --accent: #2f6f4f;
+  --accent-fg: #ffffff;
+  --danger: #c2410c;
+  --miss: #f6d9cc;
+  --excused: #e6e1f3;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #15140f;
+    --surface: #1f1d17;
+    --surface-2: #2a2720;
+    --fg: #ece8de;
+    --muted: #9c968a;
+    --line: #34312a;
+    --accent: #5fb487;
+    --accent-fg: #0f1a14;
+    --danger: #fb923c;
+    --miss: #4a2a1f;
+    --excused: #312b45;
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --color-miss: var(--miss);
+  --color-excused: var(--excused);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+@utility input {
+  @apply w-full rounded-xl border border-line bg-surface px-3 py-2 text-base outline-none focus:border-accent;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-1 rounded-xl px-4 py-2 font-medium transition active:scale-[0.98] disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-accent-fg;
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-surface;
+}
+@utility card {
+  @apply rounded-2xl border border-line bg-surface;
 }
